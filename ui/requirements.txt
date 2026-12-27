@@ -1,0 +1,5 @@
+python-dotenv==1.2.5
+openai==3.76.1
+pydantic==2.14.4
+gradio==6.34.0
+httpx

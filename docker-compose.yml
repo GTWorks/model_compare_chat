@@ -1,0 +1,42 @@
+services:
+  frontend:
+    build: ./ui
+    container_name: compare-frontend
+    ports:
+      - "8080:7860"
+    environment:
+      - AGENT_URL=http://agents:9000
+    depends_on:
+      - agents
+    restart: unless-stopped
+
+  agents:
+    build: ./agent
+    container_name: compare-agent                   # the ONLY public entrance
+    env_file: .env                     # the API key, injected at runtime
+    environment:
+      - TOOLS_URL=http://tools:7000    # service name, not an IP
+      - REDIS_HOST=redis               # service name, not an IP
+    depends_on:
+      - tools
+      - redis
+    restart: unless-stopped
+
+  tools:
+    build: ./tools
+    container_name: compare-tools
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: compare-redis
+    volumes:
+      - agent_memory:/data             # conversation memory survives restarts
+    restart: unless-stopped
+
+volumes:
+  agent_memory:
