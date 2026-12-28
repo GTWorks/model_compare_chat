@@ -2,7 +2,7 @@ import asyncio
 import os
 import sys
 
-import datetime
+from datetime import datetime, timezone
 import uuid
 import httpx
 from openai import AsyncOpenAI, OpenAI
@@ -37,7 +37,7 @@ def list_models_available()-> list[str]:
 
 def generate_session_id() -> str:
     """Generate a session id using timestamp and 6 random trailing integers"""
-    timestamp = datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     random_part = f"{uuid.uuid4().int % 10**6:06d}"
     return f"{timestamp}-{random_part}"
 

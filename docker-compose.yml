@@ -4,6 +4,7 @@ services:
     container_name: compare-frontend
     ports:
       - "8080:7860"
+    env_file: .env
     environment:
       - AGENT_URL=http://agents:9000
     depends_on:
