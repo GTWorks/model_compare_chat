@@ -45,6 +45,7 @@ with gr.Blocks(title= "Compare Results") as demo:
         output_boxes = [
             gr.Textbox(lines=12, visible=False) for _ in range(MAX_MODELS)
         ]
+
     model_picker.change(fn=show_boxes, inputs=model_picker, outputs=output_boxes)
     button.click(fn=submit, inputs=[session_id_gr, model_picker, prompt_text_box], outputs=output_boxes)
 
