@@ -4,7 +4,6 @@ from compare import CompareInput, compare, list_models_available, generate_sessi
 
 MODELS = list_models_available()
 MAX_MODELS = 4
-SESSION_ID = generate_session_id()
 
 def show_boxes(models: list[str]):
     """Show one labeled, empty box for each selected model"""
@@ -29,6 +28,7 @@ async def submit(session_id:str, models:list[str], prompt: str):
     return [gr.update(value=response) for response in responses]
 
 with gr.Blocks(title= "Compare Results") as demo:
+    session_id_gr = gr.State(generate_session_id())
     gr.Markdown("Compare Results")
 
     model_picker = gr.Dropdown(
@@ -46,7 +46,7 @@ with gr.Blocks(title= "Compare Results") as demo:
             gr.Textbox(lines=12, visible=False) for _ in range(MAX_MODELS)
         ]
     model_picker.change(fn=show_boxes, inputs=model_picker, outputs=output_boxes)
-    button.click(fn=submit, inputs=[session_id, model_picker, prompt_text_box], outputs=output_boxes)
+    button.click(fn=submit, inputs=[session_id_gr, model_picker, prompt_text_box], outputs=output_boxes)
 
 if __name__ == "__main__":
     demo.launch()

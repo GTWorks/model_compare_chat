@@ -157,7 +157,7 @@ def health():
 @app.post("/chat")
 def chat(req: Chat):
     started = time.perf_counter()
-    system = {"role": "system", "content": f"You are a helpful assistant. The current session ID is {req.session_id}. Use tools when required"}
+    system = {"role": "system", "content": f"You are a helpful assistant. Use tools when required"}
     # --- 1. Load this session's memory from Redis ---------------------------
     memory_id = f"{req.session_id}:{req.model}"
     key = f"history:{memory_id}"
@@ -168,10 +168,12 @@ def chat(req: Chat):
     answer, trace, rounds = None, [], 0
     for rounds in range(1, MAX_ROUNDS + 1):  # safety fuse: max 5 laps
         try:
-
+            messages = [system] + history  # use [system] + history if you have no `past`
+            for m in messages:
+                print(m["role"], len(json.dumps(m)), "chars", flush=True)
             resp = llm.chat.completions.create(
                 model=req.model,
-                messages=[system] + history,
+                messages=messages,
                 tools=TOOL_DEFS,
             )
         except Exception as e:
@@ -187,7 +189,7 @@ def chat(req: Chat):
         history.append({
             "role": "assistant",
             "content": msg.content or "",
-            "tool_cals":[
+            "tool_calls":[
                 {
                     "id": tc.id,
                     "type": "function",
@@ -215,4 +217,4 @@ def chat(req: Chat):
     answer = answer or "No final answer (empty reply or tool round limit reached)."
     history.append({"role": "assistant", "content": answer})
     r.rpush(key, *[json.dumps(m) for m in history])
-    return {"answer": msg.content, "tools": trace, "rounds": rounds, "seconds": round(time.perf_counter() - started, 2)}
+    return {"answer": answer, "tools": trace, "rounds": rounds, "seconds": round(time.perf_counter() - started, 2)}

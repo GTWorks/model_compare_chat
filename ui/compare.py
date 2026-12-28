@@ -58,6 +58,8 @@ async def ask(http:httpx.AsyncClient, session_id:str, model: str, prompt: str) -
             "/chat",
             json= {"session_id":session_id, "model": model, "prompt": prompt},
             timeout=120)
+        if r.is_error:
+            return f"Error {r.status_code}: {r.text}"
         return r.json()["answer"] or ""
     except Exception as e:
         return f"Error: {e}"
